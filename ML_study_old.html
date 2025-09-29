@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Machine Learning Hub — main.html</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827; /* gray-900 */
+      --muted:#334155; /* slate-600 */
+      --text:#e5e7eb; /* gray-200 */
+      --accent:#38bdf8; /* sky-400 */
+      --accent-2:#22c55e; /* green-500 */
+      --warn:#f59e0b; /* amber-500 */
+      --danger:#ef4444; /* red-500 */
+      --shadow: 0 10px 20px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:linear-gradient(180deg, #0b1024, #0f172a);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      position:sticky; top:0; z-index:5;
+      backdrop-filter:saturate(120%) blur(6px);
+      background:rgba(15,23,42,.6);
+      border-bottom:1px solid rgba(148,163,184,.2);
+    }
+    .container{max-width:1200px; margin:0 auto; padding:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:32px; height:32px; border-radius:50%; background:radial-gradient(circle at 30% 30%, var(--accent), #8b5cf6 60%, transparent 61%);} 
+    nav{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    nav a{padding:10px 14px; border:1px solid rgba(148,163,184,.2); border-radius:999px; text-decoration:none; color:var(--text); opacity:.9}
+    nav a.active{border-color:var(--accent); color:white; box-shadow:0 0 0 2px rgba(56,189,248,.2) inset}
+    .page{display:none}
+    .page.active{display:block}
+
+    .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px}
+    .card{background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .spaced{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .muted{color:#9ca3af}
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid rgba(148,163,184,.2); border-radius:999px; background:rgba(17,24,39,.6)}
+    .chip button{background:none; border:none; color:var(--text); cursor:pointer}
+
+    h1{font-weight:800; letter-spacing:.2px; margin:14px 0}
+    h2{font-weight:700; margin:0 0 10px}
+    h3{margin:0 0 6px}
+    input, select, button, textarea{
+      background:#0b1224; color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:12px; padding:10px 12px; font:inherit
+    }
+    input[type="file"]{padding:8px}
+    button.primary{background:linear-gradient(135deg, var(--accent), #8b5cf6); border:none; color:white; cursor:pointer}
+    button.success{background:var(--accent-2); border:none; color:#052e10}
+    button.warn{background:var(--warn); border:none; color:#1f1300}
+    button.ghost{background:transparent}
+    .kbd{border:1px solid rgba(148,163,184,.3); padding:2px 6px; border-radius:6px; font-size:.85em}
+
+    .toolbar{position:sticky; top:72px; z-index:4; margin:16px 0; padding:8px; border-radius:var(--radius); background:rgba(17,24,39,.7); border:1px solid rgba(148,163,184,.2)}
+    .adminOnly{display:none}
+    .admin-on .adminOnly{display:initial}
+
+    .columns{display:grid; grid-template-columns:260px 1fr; gap:16px}
+    @media(max-width:900px){.columns{grid-template-columns:1fr}}
+    .sidebar{background:rgba(17,24,39,.65); border:1px solid rgba(148,163,184,.2); border-radius:var(--radius); padding:12px}
+    .subtopic{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; cursor:pointer}
+    .subtopic.active{background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25)}
+
+    .item{
+      border:1px dashed rgba(148,163,184,.25); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;
+      background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03));
+    }
+    .item .actions{display:flex; gap:8px}
+
+    dialog{border:none; border-radius:18px; padding:0; overflow:hidden; box-shadow:var(--shadow)}
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .modal{background:var(--card); color:var(--text)}
+
+    .notice{padding:10px 12px; border:1px solid rgba(148,163,184,.25); border-radius:12px; background:rgba(148,163,184,.06)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="spaced">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <div style="font-weight:800; font-size:1.1rem">Machine Learning Hub</div>
+            <div class="muted" style="font-size:.9rem">A personal library for studies, videos, courses & a ML Lab</div>
+          </div>
+        </div>
+        <div class="row">
+          <!-- Home button that routes to main.html (this page) -->
+          <a href="#home" title="Go to main.html"><button class="chip"><strong>Home</strong> <span class="muted">(main.html)</span></button></a>
+          <div id="adminBadge" class="chip" title="Admin mode"><span>Admin</span><span id="adminDot" style="width:8px; height:8px; background:#ef4444; border-radius:999px; display:inline-block"></span></div>
+        </div>
+      </div>
+      <nav id="topnav" class="row" aria-label="Primary">
+        <a href="#home" data-route>Home</a>
+        <a href="#studies" data-route>Studies & Books</a>
+        <a href="#videos" data-route>Videos</a>
+        <a href="#courses" data-route>Full Courses</a>
+        <a href="#lab" data-route>Machine Learning Lab</a>
+        <a href="#admin" data-route class="adminOnly">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+      <div class="grid">
+        <div class="card">
+          <h1>Welcome to your ML Hub</h1>
+          <p>Use this single <span class="kbd">main.html</span> file to collect and learn machine learning: upload academic studies and books, curate videos and full courses, and experiment in the "Machine Learning Lab."</p>
+          <div class="notice" style="margin-top:10px">
+            <strong>Tip:</strong> Click any tile below to jump to that section. Admin controls (add/edit/delete) require the password <span class="kbd">g1lat2025</span>.
+          </div>
+        </div>
+        <a class="card" href="#studies" style="text-decoration:none; color:inherit">
+          <h2>Studies & Books</h2>
+          <p class="muted">Upload PDFs / DOCX or add links to papers, theses, textbooks. Organize by subtopics (e.g., Optimization, Probabilistic ML).</p>
+        </a>
+        <a class="card" href="#videos" style="text-decoration:none; color:inherit">
+          <h2>Videos</h2>
+          <p class="muted">Collect lecture recordings, talks, tutorials. Add by link (YouTube/Vimeo/etc.) or upload MP4/WEBM.</p>
+        </a>
+        <a class="card" href="#courses" style="text-decoration:none; color:inherit">
+          <h2>Full Courses</h2>
+          <p class="muted">End-to-end courses (playlists/MOOCs). Add course links or full video files.</p>
+        </a>
+        <a class="card" href="#lab" style="text-decoration:none; color:inherit">
+          <h2>Machine Learning Lab</h2>
+          <p class="muted">Load simple web apps/tools to experiment with training neural nets. Includes an in-browser TensorFlow.js demo.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- TEMPLATE: section layout with subtopics + items -->
+    <template id="sectionTemplate">
+      <div class="toolbar spaced">
+        <div class="row">
+          <strong>Subtopics</strong>
+          <span class="muted">| Create and filter by categories</span>
+        </div>
+        <div class="row adminOnly">
+          <input id="newSubtopicInput" placeholder="New subtopic (e.g., Optimization)" />
+          <button class="primary" id="addSubtopicBtn">Add subtopic</button>
+        </div>
+      </div>
+      <div class="columns">
+        <aside class="sidebar" id="subtopicList"></aside>
+        <section>
+          <div class="spaced adminOnly" style="margin-bottom:12px">
+            <div class="row">
+              <select id="subtopicSelect"></select>
+            </div>
+            <div class="row">
+              <button class="primary" id="addLinkBtn">Add Link</button>
+              <button class="primary" id="addFileBtn">Upload File</button>
+            </div>
+          </div>
+          <div class="grid" id="itemsGrid"></div>
+        </section>
+      </div>
+    </template>
+
+    <!-- STUDIES & BOOKS -->
+    <section id="studies" class="page"></section>
+
+    <!-- VIDEOS -->
+    <section id="videos" class="page"></section>
+
+    <!-- COURSES -->
+    <section id="courses" class="page"></section>
+
+    <!-- ML LAB -->
+    <section id="lab" class="page"></section>
+
+    <!-- ADMIN -->
+    <section id="admin" class="page">
+      <div class="card" style="max-width:720px">
+        <h2>Admin Controls</h2>
+        <p>Enter the admin password to enable add/edit/delete features on every page.</p>
+        <div class="row" style="margin-top:8px">
+          <input type="password" id="adminPassword" placeholder="Enter password" />
+          <button class="success" id="enableAdminBtn">Enable Admin</button>
+          <button class="warn" id="disableAdminBtn">Disable Admin</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Password required: <span class="kbd">g1lat2025</span>. State is remembered in this browser via <em>localStorage</em>.</p>
+        <div class="notice" style="margin-top:10px">
+          <strong>Data & storage:</strong> Metadata (titles, links, structure) is kept in <em>localStorage</em>. Files you upload are saved in <em>IndexedDB</em> and streamed via secure, temporary object URLs when viewing. Your data stays local to your browser.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VIEWER MODAL -->
+  <dialog id="viewer">
+    <div class="modal" style="width:min(100vw, 980px); max-height:85vh; display:flex; flex-direction:column">
+      <div class="spaced" style="padding:12px 16px; border-bottom:1px solid rgba(148,163,184,.2)">
+        <strong id="viewerTitle">Viewer</strong>
+        <button id="closeViewer" class="chip">Close</button>
+      </div>
+      <div id="viewerBody" style="padding:16px; overflow:auto"></div>
+    </div>
+  </dialog>
+
+  <script>
+  // ---------------------------
+  // Minimal client-side storage
+  // ---------------------------
+  const PASSWORD = 'g1lat2025';
+  const PAGES = ['studies','videos','courses','lab'];
+  const DEFAULT_SUBTOPICS = {
+    studies:['Optimization','Probabilistic ML','Deep Learning','NLP','Computer Vision'],
+    videos:['Lectures','Talks','Tutorials','Workshops'],
+    courses:['University','MOOCs','Playlists','Bootcamps'],
+    lab:['Playgrounds','Demos','Datasets','Utilities']
+  };
+
+  const initialData = () => ({
+    studies: { subtopics: DEFAULT_SUBTOPICS.studies, items: [] },
+    videos: { subtopics: DEFAULT_SUBTOPICS.videos, items: [] },
+    courses:{ subtopics: DEFAULT_SUBTOPICS.courses, items: [] },
+    lab:    { subtopics: DEFAULT_SUBTOPICS.lab,     items: [] }
+  });
+
+  function loadData(){
+    try{
+      const raw = localStorage.getItem('mlhubData');
+      return raw ? JSON.parse(raw) : initialData();
+    }catch(e){ console.warn('Resetting data due to parse error', e); return initialData(); }
+  }
+  function saveData(){ localStorage.setItem('mlhubData', JSON.stringify(DATA)); }
+
+  // IndexedDB for file blobs
+  const idb = {
+    db: null,
+    async open(){
+      if (this.db) return this.db;
+      return new Promise((resolve, reject)=>{
+        const req = indexedDB.open('mlhub', 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore('files', { keyPath:'id' }); }
+        req.onsuccess = () => { this.db = req.result; resolve(this.db); }
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async putFile(id, blob, meta={}){
+      const db = await this.open();
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction('files','readwrite');
+        tx.objectStore('files').put({ id, blob, meta });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+    async getFile(id){
+      const db = await this.open();
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction('files','readonly');
+        const req = tx.objectStore('files').get(id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async deleteFile(id){
+      const db = await this.open();
+      return new Promise((resolve,reject)=>{
+        const tx = db.transaction('files','readwrite');
+        tx.objectStore('files').delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  };
+
+  let DATA = loadData();
+
+  // Admin mode state
+  function setAdmin(on){
+    localStorage.setItem('mlhubAdmin', on? '1':'0');
+    document.body.classList.toggle('admin-on', !!on);
+    document.querySelector('#adminDot').style.background = on ? '#22c55e' : '#ef4444';
+    // Show/hide Admin nav link
+    document.querySelectorAll('.adminOnly').forEach(el=>{
+      el.style.display = on ? '' : 'none';
+    });
+  }
+  setAdmin(localStorage.getItem('mlhubAdmin')==='1');
+
+  // Router
+  function route(){
+    const hash = location.hash.replace('#','') || 'home';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const page = document.getElementById(hash);
+    if (page) page.classList.add('active');
+    document.querySelectorAll('[data-route]').forEach(a=>{
+      const isActive = a.getAttribute('href') === '#'+hash;
+      a.classList.toggle('active', isActive);
+    });
+
+    // Lazy init section pages
+    if (PAGES.includes(hash) && !page.dataset.ready){
+      buildSection(hash, page);
+      page.dataset.ready = '1';
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // Section builder
+  function buildSection(key, mount){
+    const tpl = document.getElementById('sectionTemplate');
+    const node = tpl.content.cloneNode(true);
+    const el = {
+      sidebar: node.querySelector('#subtopicList'),
+      newInput: node.querySelector('#newSubtopicInput'),
+      addSubBtn: node.querySelector('#addSubtopicBtn'),
+      subSelect: node.querySelector('#subtopicSelect'),
+      addLinkBtn: node.querySelector('#addLinkBtn'),
+      addFileBtn: node.querySelector('#addFileBtn'),
+      grid: node.querySelector('#itemsGrid')
+    };
+
+    // Populate subtopics
+    function renderSubtopics(active=null){
+      const list = DATA[key].subtopics;
+      el.sidebar.innerHTML = '';
+      list.forEach(name=>{
+        const row = document.createElement('div');
+        row.className = 'subtopic';
+        row.dataset.name = name;
+        row.innerHTML = `<div>${name}</div>
+          <div class="row adminOnly">
+            <button class="ghost" title="Rename" data-act="rename">✏️</button>
+            <button class="ghost" title="Remove" data-act="remove">🗑️</button>
+          </div>`;
+        row.addEventListener('click', (e)=>{
+          if (e.target.dataset.act) return; // ignore clicks on buttons
+          selectSubtopic(name);
+        });
+        row.querySelectorAll('button[data-act]').forEach(btn=>{
+          btn.addEventListener('click', (e)=>{
+            e.stopPropagation();
+            const act = btn.dataset.act;
+            if (act==='remove'){
+              if (!confirm(`Delete subtopic "${name}"? Items remain but will be uncategorized.`)) return;
+              DATA[key].subtopics = DATA[key].subtopics.filter(s=>s!==name);
+              DATA[key].items.forEach(it=>{ if (it.subtopic===name) it.subtopic = ''; });
+              saveData(); renderSubtopics(); renderItems(); fillSelect();
+            } else if (act==='rename'){
+              const nn = prompt('New name', name);
+              if (nn && nn!==name){
+                DATA[key].subtopics = DATA[key].subtopics.map(s=> s===name? nn: s);
+                DATA[key].items.forEach(it=>{ if (it.subtopic===name) it.subtopic = nn; });
+                saveData(); renderSubtopics(nn); renderItems(); fillSelect();
+              }
+            }
+          });
+        });
+        el.sidebar.appendChild(row);
+      });
+      // set active
+      const to = active || list[0] || '';
+      el.sidebar.querySelectorAll('.subtopic').forEach(r=> r.classList.toggle('active', r.dataset.name===to));
+      state.activeSub = to;
+    }
+
+    function fillSelect(){
+      el.subSelect.innerHTML = '';
+      const opt0 = document.createElement('option'); opt0.value=''; opt0.textContent='(No subtopic)'; el.subSelect.append(opt0);
+      DATA[key].subtopics.forEach(s=>{
+        const o = document.createElement('option'); o.value=s; o.textContent=s; el.subSelect.append(o);
+      });
+      el.subSelect.value = state.activeSub || '';
+    }
+
+    function selectSubtopic(name){
+      state.activeSub = name;
+      el.sidebar.querySelectorAll('.subtopic').forEach(r=> r.classList.toggle('active', r.dataset.name===name));
+      el.subSelect.value = name;
+      renderItems();
+    }
+
+    function renderItems(){
+      const all = DATA[key].items.filter(it=> (state.activeSub? it.subtopic===state.activeSub : !it.subtopic));
+      el.grid.innerHTML = '';
+      if (!all.length){
+        const empty = document.createElement('div');
+        empty.className='notice';
+        empty.textContent = 'No items yet in this subtopic.';
+        el.grid.appendChild(empty);
+      }
+      all.forEach(it=>{
+        const div = document.createElement('div');
+        div.className='item';
+        const typeLabel = it.kind==='link' ? '🔗 Link' : (it.mime?.startsWith('video/')? '🎬 Video File' : '📄 File');
+        div.innerHTML = `
+          <div class="spaced">
+            <div style="font-weight:600">${it.title || '(untitled)'} <span class="muted">· ${typeLabel}</span></div>
+            <span class="chip">${it.subtopic || 'Uncategorized'}</span>
+          </div>
+          <div class="row">
+            <button class="primary" data-open>Open</button>
+            <div class="actions adminOnly">
+              <button data-edit class="chip">Edit</button>
+              <button data-del class="chip" style="border-color:rgba(239,68,68,.5)">Delete</button>
+            </div>
+          </div>
+        `;
+        div.querySelector('[data-open]').addEventListener('click', ()=> openItem(it));
+        div.querySelector('[data-edit]')?.addEventListener('click', ()=> editItem(it));
+        div.querySelector('[data-del]')?.addEventListener('click', ()=> deleteItem(it));
+        el.grid.appendChild(div);
+      });
+    }
+
+    // Add subtopic
+    el.addSubBtn.addEventListener('click', ()=>{
+      const name = (el.newInput.value||'').trim();
+      if (!name) return alert('Please enter a subtopic name');
+      if (DATA[key].subtopics.includes(name)) return alert('Subtopic already exists');
+      DATA[key].subtopics.push(name);
+      saveData(); el.newInput.value=''; renderSubtopics(name); fillSelect(); renderItems();
+    });
+
+    // Add Link
+    el.addLinkBtn.addEventListener('click', async()=>{
+      const title = prompt('Title'); if (title===null) return;
+      const url = prompt('Paste URL'); if (url===null) return;
+      const sub = el.subSelect.value || '';
+      const id = crypto.randomUUID();
+      DATA[key].items.push({id, kind:'link', page:key, title, url, subtopic:sub, addedAt: Date.now()});
+      saveData(); renderItems();
+    });
+    // Add File
+    el.addFileBtn.addEventListener('click', async()=>{
+      const input = document.createElement('input'); input.type='file';
+      input.accept = key==='videos' || key==='courses' ? 'video/*' : '';
+      input.onchange = async ()=>{
+        const file = input.files?.[0]; if (!file) return;
+        const title = prompt('Title (optional)', file.name); if (title===null) return;
+        const id = crypto.randomUUID();
+        await idb.putFile(id, file, { name:file.name, type:file.type, size:file.size });
+        const sub = el.subSelect.value || '';
+        DATA[key].items.push({id, kind:'file', page:key, title: title||file.name, fileId:id, mime:file.type, subtopic:sub, addedAt: Date.now()});
+        saveData(); renderItems();
+      };
+      input.click();
+    });
+
+    // Helpers for actions
+    async function openItem(it){
+      if (it.kind==='link'){
+        window.open(it.url, '_blank'); return;
+      }
+      const rec = await idb.getFile(it.fileId);
+      if (!rec){ alert('File content missing.'); return; }
+      const blob = rec.blob; const url = URL.createObjectURL(blob);
+      showViewer(it.title, (()=>{
+        if (it.mime?.startsWith('video/')){
+          const v = document.createElement('video'); v.controls=true; v.src=url; v.style=maxSize(); v.playsInline=true; v.setAttribute('preload','metadata'); return v;
+        }
+        if (it.mime==='application/pdf'){
+          const e = document.createElement('embed'); e.type='application/pdf'; e.src=url; e.style=maxSize(); return e;
+        }
+        // For docx/others, fallback to download/open
+        const box = document.createElement('div');
+        box.innerHTML = `<div class="notice" style="margin-bottom:12px">This file type may not preview in the browser. Use the download button below.</div>`;
+        const a = document.createElement('a'); a.href=url; a.download=rec.meta?.name || it.title || 'download'; a.textContent='Download file'; a.className='chip';
+        box.appendChild(a); return box;
+      })());
+    }
+    function maxSize(){ return 'width:100%; height:75vh;'; }
+
+    function editItem(it){
+      const title = prompt('Edit title', it.title); if (title===null) return;
+      let sub = prompt('Edit subtopic (leave blank for none). Existing: '+DATA[key].subtopics.join(', '), it.subtopic||'');
+      if (sub===null) return; // cancel
+      if (sub && !DATA[key].subtopics.includes(sub)){ if(confirm('Add new subtopic "'+sub+'"?')){ DATA[key].subtopics.push(sub); } else { sub = it.subtopic || ''; } }
+      it.title = title; it.subtopic = sub;
+      saveData(); renderSubtopics(it.subtopic); fillSelect(); renderItems();
+    }
+
+    async function deleteItem(it){
+      if (!confirm('Delete this item?')) return;
+      DATA[key].items = DATA[key].items.filter(x=>x.id!==it.id);
+      saveData();
+      if (it.kind==='file' && it.fileId){ try{ await idb.deleteFile(it.fileId); }catch(e){ console.warn(e); } }
+      renderItems();
+    }
+
+    // Init draws
+    const state = { activeSub: '' };
+    if (!DATA[key].subtopics.length) DATA[key].subtopics = DEFAULT_SUBTOPICS[key].slice();
+    renderSubtopics(); fillSelect(); renderItems();
+
+    mount.appendChild(node);
+  }
+
+  // Viewer modal
+  const viewer = document.getElementById('viewer');
+  const viewerBody = document.getElementById('viewerBody');
+  const viewerTitle = document.getElementById('viewerTitle');
+  document.getElementById('closeViewer').addEventListener('click', ()=> viewer.close());
+  function showViewer(title, node){
+    viewerTitle.textContent = title || 'Viewer';
+    viewerBody.innerHTML=''; viewerBody.appendChild(node);
+    viewer.showModal();
+  }
+
+  // Admin controls
+  document.getElementById('enableAdminBtn')?.addEventListener('click', ()=>{
+    const val = document.getElementById('adminPassword').value;
+    if (val===PASSWORD){ setAdmin(true); alert('Admin enabled'); }
+    else alert('Wrong password');
+  });
+  document.getElementById('disableAdminBtn')?.addEventListener('click', ()=> setAdmin(false));
+
+  // -----------
+  // ML Lab page
+  // -----------
+  (function initLab(){
+    const lab = document.getElementById('lab');
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <h2>Machine Learning Lab</h2>
+      <p class="muted">Add links/files under subtopics just like other pages. Plus, try the in-browser TensorFlow.js demo below (no data leaves your browser).</p>
+      <div class="notice" style="margin:12px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <span>Built-in demo:</span>
+        <button class="primary" id="runDemo">Train Tiny Model</button>
+        <span class="muted">(linear regression on synthetic data, ~2 seconds)</span>
+      </div>
+      <pre id="demoLog" style="background:#0b1224; border-radius:12px; padding:12px; overflow:auto; max-height:220px"></pre>
+      <div class="notice">Want to embed a web app? Add its link as an item. If it is a single HTML file, upload it and then use <em>Open</em> to run it locally.</div>
+    `;
+    lab.prepend(card);
+
+    // Lazy-load TFJS only when the user clicks
+    document.getElementById('runDemo').addEventListener('click', async()=>{
+      const log = (m)=>{ const el = document.getElementById('demoLog'); el.textContent += m+"\n"; el.scrollTop = el.scrollHeight; };
+      try{
+        if (!window.tf){
+          log('Loading TensorFlow.js…');
+          await new Promise((res, rej)=>{
+            const s = document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js'; s.onload=res; s.onerror=()=>rej(new Error('CDN load failed')); document.head.appendChild(s);
+          });
+        }
+        log('Preparing data…');
+        const xs = tf.randomUniform([100,1], -1, 1);
+        const noise = tf.randomNormal([100,1], 0, .05);
+        const ys = xs.mul(2).add(0.5).add(noise); // y = 2x + 0.5 + noise
+
+        const model = tf.sequential();
+        model.add(tf.layers.dense({units:1, inputShape:[1]}));
+        model.compile({optimizer: tf.train.sgd(0.5), loss:'meanSquaredError'});
+
+        log('Training…');
+        await model.fit(xs, ys, {epochs: 20, batchSize: 16, callbacks: { onEpochEnd:(e,logs)=> log(`Epoch ${e+1}: loss=${logs.loss.toFixed(4)}`) }});
+        const test = tf.tensor2d([[-0.7],[0],[0.7]]);
+        const pred = model.predict(test);
+        const arr = await pred.array();
+        log('Predictions for x=[-0.7, 0, 0.7]: '+ arr.map(v=>v[0].toFixed(3)).join(', '));
+        log('Done.');
+      }catch(err){ log('Error: '+err.message); }
+    });
+  })();
+
+  </script>
+</body>
+</html>

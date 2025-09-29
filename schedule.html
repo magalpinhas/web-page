@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hackathon Schedule</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #000; /* fallback */
+      font-family: Arial, sans-serif;
+    }
+
+    /* Background image in center */
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .background img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Main button */
+    .top-bar {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+    }
+
+    .btn-main {
+      background-color: #007acc;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-main:hover {
+      background-color: #005f99;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="main.html" class="btn-main">Main</a>
+  </div>
+
+  <div class="background">
+    <img src="schedual.png" alt="Hackathon Schedule">
+  </div>
+</body>
+</html>

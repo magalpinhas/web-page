@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hackathon — Submition Ideas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --brand-blue:#0a63ff;
+      --bg:#0b1020;
+      --card:#111831;
+      --muted:#9fb0d1;
+      --ring:#2a60ff55;
+      --radius:16px;
+    }
+    html,body{margin:0;height:100%;font-family:Arial,system-ui,-apple-system,Segoe UI,Roboto;color:#fff;background:var(--bg)}
+    a{color:#fff;text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Top bar */
+    .topbar{position:sticky;top:0;z-index:5;background:#0b1020;border-bottom:1px solid #1a2444;padding:12px 16px;display:flex;gap:12px;align-items:center}
+    .home{font-weight:800;padding:6px 10px;border-radius:10px;border:1px solid #1a2444;background:#0f1730}
+    .admin-btn{background:#0d214b;border:1px solid #2450a6;border-radius:10px;padding:6px 10px;cursor:pointer;color:#dbe6ff}
+
+    /* Layout */
+    .wrap{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:18px;padding:18px;height:calc(100dvh - 54px)}
+    .list{background:var(--card);border:1px solid #1a2444;border-radius:var(--radius);display:flex;flex-direction:column;min-height:0}
+    .list-head{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #1a2444;flex-wrap:wrap}
+    .search{flex:1;display:flex;align-items:center;gap:8px;background:#0f1730;border:1px solid #1e2a50;border-radius:12px;padding:8px 10px;min-width:220px}
+    .search input{flex:1;background:transparent;border:0;outline:0;color:#fff}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .rollup{overflow:auto;padding:8px;min-height:0}
+    .item{background:#0f1730;border:1px solid #1e2a50;border-radius:12px;padding:12px;margin:8px 4px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;cursor:pointer;align-items:center}
+    .item:hover{outline:2px solid var(--ring)}
+    .thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#15224a;border:1px solid #24396b}
+    .item h3{margin:0;font-size:1rem}
+    .item small{color:var(--muted)}
+    .item .right{display:flex;align-items:center;gap:6px}
+    .pill{font-size:.75rem;background:#0d214b;border:1px solid #20408f;border-radius:999px;padding:3px 8px;color:#cfe0ff}
+    .selected{outline:2px solid var(--brand-blue)}
+
+    /* Details pane */
+    .detail{background:var(--card);border:1px solid #1a2444;border-radius:var(--radius);display:flex;flex-direction:column;min-height:0}
+    .empty{margin:auto;text-align:center;color:#cfd9ff66}
+    .detail-head{padding:16px;border-bottom:1px solid #1a2444;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .title{font-size:1.2rem;margin:0}
+    .detail-body{padding:16px;overflow:auto;min-height:0;display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .card{background:#0f1730;border:1px solid #1e2a50;border-radius:12px;padding:14px}
+    .card h4{margin:0 0 8px 0}
+    .desc{white-space:pre-wrap;line-height:1.45}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .avatar{width:28px;height:28px;border-radius:999px;background:#234a9a;display:grid;place-items:center;font-weight:700}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #2450a6;border-radius:12px;padding:8px 12px;background:linear-gradient(180deg,#0e2a66,#0b214f);color:#fff;cursor:pointer}
+    .btn:focus{outline:2px solid var(--ring)}
+    .btn-danger{border-color:#8a1f2a;background:linear-gradient(180deg,#8a1f2a,#641820)}
+    .muted{color:#9fb0d1}
+    .attachments a{display:flex;align-items:center;gap:8px;padding:8px;border:1px dashed #2b3b72;border-radius:10px;margin-bottom:8px}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+    .gallery img{width:100%;height:100px;object-fit:cover;border-radius:10px;border:1px solid #223a73;background:#13234f}
+
+    /* Inline uploader */
+    .uploader{display:flex;flex-direction:column;gap:8px;margin-top:8px;border:1px dashed #2b3b72;border-radius:10px;padding:10px;background:#0e1733}
+    .uploader small{color:#9fb0d1}
+
+    .split{height:1px;background:#1a2444;margin:10px 0}
+
+    /* Admin drawer */
+    .drawer{display:none;position:fixed;inset:0;z-index:50;align-items:flex-end}
+    .drawer.open{display:flex}
+    .scrim{position:absolute;inset:0;background:#0008}
+    .sheet{position:relative;z-index:1;background:#0b1228;border-top-left-radius:16px;border-top-right-radius:16px;border:1px solid #1a2444;margin:0 auto;width:min(920px,96vw);max-height:86vh;overflow:auto}
+    .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1a2444}
+    .sheet h3{margin:0}
+    .form{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+    .form .full{grid-column:1 / -1}
+    .form label{font-size:.9rem;color:#cfe0ff}
+    .form input,.form textarea,.form select{width:100%;padding:10px;border-radius:10px;border:1px solid #1e2a50;background:#0f1730;color:#fff}
+    .form textarea{min-height:120px}
+    .actions{display:flex;gap:10px;justify-content:flex-end;padding:10px 14px;border-top:1px solid #1a2444}
+    .hint{font-size:.85rem;color:#9fb0d1}
+
+    /* Lightbox viewer */
+    .lightbox{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:60}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:min(92vw,1400px);max-height:92vh;border-radius:12px;border:1px solid #2a3b7a;background:#0b1228}
+    .lightbox .close{position:absolute;top:14px;right:16px}
+
+    @media (max-width: 860px){
+      .wrap{grid-template-columns:1fr; height:auto; min-height:100dvh}
+      .detail-body{grid-template-columns:1fr}
+      .form{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a class="home" href="main.html">Home</a>
+    <button class="admin-btn" id="adminUnlockBtn" type="button" title="Unlock admin">Admin</button>
+  </div>
+
+  <!-- Content -->
+  <div class="wrap">
+    <!-- LEFT: Roll-up list -->
+    <section class="list" aria-label="Submition ideas">
+      <div class="list-head">
+        <div class="search" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#9fb0d1" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.71.71l.27.28v.79L20 20.49 20.49 20 15.5 15zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>
+          <input id="q" type="search" placeholder="Search ideas, tags, owners…" aria-label="Search ideas"/>
+        </div>
+        <div class="tags" id="tags"></div>
+        <button id="addIdeaBtn" class="btn" type="button" style="display:none">+ Add idea</button>
+      </div>
+      <div class="rollup" id="list" tabindex="0" aria-label="Ideas list (scrollable)"></div>
+    </section>
+
+    <!-- RIGHT: Details -->
+    <section class="detail" id="detailPane" aria-live="polite">
+      <div class="empty" id="emptyState">
+        <p>Choose an idea from the list to see full description, attachments, participants, and images.</p>
+      </div>
+      <div hidden id="detail">
+        <div class="detail-head">
+          <h2 class="title" id="d-title"></h2>
+          <span class="pill" id="d-status"></span>
+          <span class="pill" id="d-track"></span>
+        </div>
+        <div class="detail-body">
+          <div class="stack">
+            <div class="card">
+              <h4>Description</h4>
+              <div class="desc" id="d-desc"></div>
+            </div>
+
+            <div class="card">
+              <h4>Images</h4>
+              <div class="gallery" id="d-images"></div>
+              <div class="uploader" id="inlineUploader">
+                <label for="quickAddPhoto"><b>Add a photo</b></label>
+                <input type="file" id="quickAddPhoto" accept="image/*" multiple />
+                <small id="inlineUploaderHint">Photos are stored locally (this browser only). Select an idea first.</small>
+              </div>
+              <div class="muted">Tip: Admin can also add JPG/PNG via the Add/Edit form.</div>
+            </div>
+
+            <div class="card">
+              <h4>Attachments</h4>
+              <div class="attachments" id="d-files"></div>
+              <div class="muted">Note: linking to files only; uploading is handled separately.</div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h4>Participants</h4>
+              <div class="stack" id="d-people"></div>
+              <div class="split"></div>
+              <div class="row">
+                <button class="btn" id="copyLinkBtn" type="button" title="Copy a deep link to this idea">Copy deep link</button>
+                <button class="btn" id="editBtn" type="button" style="display:none">Edit</button>
+                <button class="btn btn-danger" id="deleteBtn" type="button" style="display:none">Delete</button>
+              </div>
+            </div>
+            <div class="card">
+              <h4>Meta</h4>
+              <div class="row"><span class="muted">Owner:</span> <span id="d-owner"></span></div>
+              <div class="row"><span class="muted">Last updated:</span> <span id="d-updated"></span></div>
+              <div class="row"><span class="muted">Tags:</span> <span id="d-tags"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Admin Drawer -->
+  <div class="drawer" id="drawer">
+    <div class="scrim" id="scrim" role="button" aria-label="Close"></div>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="drawerTitle">Admin</h3>
+        <button class="btn" type="button" id="closeDrawer">Close</button>
+      </div>
+
+      <!-- Lock view -->
+      <div id="lockView" style="padding:14px;display:block">
+        <p class="hint">Enter admin password to unlock (client-side only).</p>
+        <div class="form">
+          <div class="full">
+            <label for="pw">Password</label>
+            <input id="pw" type="password" placeholder="••••••••" />
+          </div>
+          <div class="actions full">
+            <button class="btn" id="unlockBtn" type="button">Unlock</button>
+          </div>
+          <div class="full hint">Default: <b>g!lat2025</b>. To change, replace <code>ADMIN_HASH</code> in the script.</div>
+        </div>
+      </div>
+
+      <!-- Add/Edit view -->
+      <div id="addView" style="display:none">
+        <form class="form" id="addForm">
+          <div class="full"><label>Title</label><input name="title" required /></div>
+          <div><label>Status</label>
+            <select name="status">
+              <option>Open</option>
+              <option>Draft</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div><label>Track</label><input name="track" placeholder="AI / Networks / Tools" /></div>
+          <div class="full"><label>Summary</label><input name="summary" required /></div>
+          <div class="full"><label>Description</label><textarea name="description" required></textarea></div>
+
+          <div><label>Tags (comma separated)</label><input name="tags" placeholder="ai, telemetry" /></div>
+          <div><label>Owner</label><input name="owner" /></div>
+          <div><label>Updated (YYYY-MM-DD)</label><input name="updated" placeholder="auto" /></div>
+
+          <div class="full">
+            <label>Participants (one per line, format: Name | Role)</label>
+            <textarea name="participants" placeholder="Dana K | Owner&#10;Noa L | Data"></textarea>
+          </div>
+          <div class="full">
+            <label>Attachments (one per line, format: FileName | URL)</label>
+            <textarea name="files" placeholder="Brief.pdf | https://..."></textarea>
+          </div>
+
+          <div class="full">
+            <label>Image files (JPG/PNG/etc.) — optional</label>
+            <input type="file" name="imageFiles" accept="image/*" multiple />
+            <div class="hint">Selected images are stored locally (base64) for demo purposes.</div>
+          </div>
+          <div class="full">
+            <label>Image URLs (one per line)</label>
+            <textarea name="imageUrls" placeholder="https://example.com/pic1.jpg&#10;https://example.com/pic2.png"></textarea>
+          </div>
+          <div class="full" id="currentImagesRow" style="display:none">
+            <label>Current images</label>
+            <div class="hint" id="currentImagesInfo">0 images</div>
+            <label class="row" style="margin-top:6px">
+              <input type="checkbox" name="clearImages" /> <span class="hint">Clear existing images when saving</span>
+            </label>
+          </div>
+
+          <div class="actions full">
+            <button class="btn" id="saveBtn" type="submit">Save idea</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="btn close" id="lbClose" type="button" aria-label="Close">Close</button>
+    <img id="lbImg" alt="">
+  </div>
+
+  <script>
+    // ---------- Password / Admin ----------
+    // Default password: g!lat2025
+    // SHA-256: 5566e10d43e18a293c2607a43a77581f81a3cab85e8d11d1b2255930c7a00f54
+    const ADMIN_HASH = "5566e10d43e18a293c2607a43a77581f81a3cab85e8d11d1b2255930c7a00f54";
+
+    async function sha256Hex(str){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    let ADMIN_UNLOCKED = false;
+    let EDITING_ID = null; // null = add mode; otherwise editing that idea id
+
+    const adminBtn = document.getElementById("adminUnlockBtn");
+    const addBtn = document.getElementById("addIdeaBtn");
+    const drawer = document.getElementById("drawer");
+    const lockView = document.getElementById("lockView");
+    const addView = document.getElementById("addView");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const closeDrawer = document.getElementById("closeDrawer");
+    const scrim = document.getElementById("scrim");
+    const pwInput = document.getElementById("pw");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const saveBtn = document.getElementById("saveBtn");
+    const addForm = document.getElementById("addForm");
+    const currentImagesRow = document.getElementById("currentImagesRow");
+    const currentImagesInfo = document.getElementById("currentImagesInfo");
+
+    adminBtn.addEventListener("click", () => openAdmin());
+    [closeDrawer, scrim].forEach(el => el.addEventListener("click", () => drawer.classList.remove("open")));
+
+    function openAdmin(mode="add", ideaId=null){
+      drawer.classList.add("open");
+      if (!ADMIN_UNLOCKED){
+        lockView.style.display = "block";
+        addView.style.display = "none";
+        drawerTitle.textContent = "Admin";
+        pwInput?.focus?.();
+        return;
+      }
+      lockView.style.display = "none";
+      addView.style.display = "block";
+      if (mode === "edit" && ideaId){
+        EDITING_ID = ideaId;
+        drawerTitle.textContent = "Edit Idea";
+        populateFormForEdit(ideaId);
+      } else {
+        EDITING_ID = null;
+        drawerTitle.textContent = "Add Idea";
+        addForm.reset();
+        currentImagesRow.style.display = "none";
+      }
+    }
+
+    unlockBtn.addEventListener("click", async () => {
+      const hash = await sha256Hex(pwInput.value || "");
+      if (hash === ADMIN_HASH){
+        ADMIN_UNLOCKED = true;
+        addBtn.style.display = "inline-flex";
+        pwInput.value = "";
+        openAdmin(); // switch to add mode
+        updateAdminButtonsVisibility();
+      } else {
+        alert("Wrong password");
+      }
+    });
+
+    addBtn.addEventListener("click", () => openAdmin("add"));
+
+    // ---------- Data persistence (localStorage) ----------
+    const LS_KEY = "submition_ideas_v1";
+    const DEFAULT_IDEAS = [
+      {
+        id: "route-optimizer",
+        title: "LEO↔MEO Adaptive Route Optimizer",
+        status: "Open",
+        track: "Networks",
+        summary: "Optimize packet routing across LEO-to-MEO star links under dynamic load.",
+        description:
+`Goal: real-time path selection for varying link QoS.
+Approach: lightweight reinforcement policy + rule fallbacks.
+Deliverables: sim environment, KPIs dashboard, demo trace.`,
+        tags: ["routing","satcom","RL"],
+        owner: "Dana K",
+        updated: "2025-09-09",
+        participants: [
+          { name: "Dana K", role: "Owner" },
+          { name: "Yoav S", role: "Engineer" },
+          { name: "Magal P", role: "HW" }
+        ],
+        files: [
+          { name:"Problem Brief.pdf", href:"#"},
+          { name:"Topology.sketch", href:"#"}
+        ],
+        images: []
+      },
+      {
+        id: "vsat-id-analyzer",
+        title: "VSAT ID Analyzer — Fast JSON Toolkit",
+        status: "Draft",
+        track: "Tools",
+        summary: "Ultra-fast JSON stream analyzer with table detection and viz.",
+        description:
+`Core: ijson streaming + pandas views.
+Extras: CSV export, malformed input guardrails, profiling hooks.`,
+        tags: ["python","pandas","tools"],
+        owner: "Magal Pinhas",
+        updated: "2025-09-18",
+        participants: [
+          { name: "Magal Pinhas", role: "Lead" },
+          { name: "Noa L", role: "Data" }
+        ],
+        files: [{ name:"Sample JSON.zip", href:"#"}],
+        images: []
+      },
+      {
+        id: "telemetry-copilot",
+        title: "Telemetry Copilot",
+        status: "Open",
+        track: "AI",
+        summary: "Natural language Q&A over terminal telemetry and alerts.",
+        description:
+`Use embedding + rules for safe actions.
+Plugin architecture to add sources (Prom, Elastic, syslogs).`,
+        tags: ["ai","nlq","observability"],
+        owner: "Eitan R",
+        updated: "2025-09-12",
+        participants: [
+          { name: "Eitan R", role: "PM" },
+          { name: "Rina B", role: "FE" },
+          { name: "Alex G", role: "BE" }
+        ],
+        files: [],
+        images: []
+      }
+    ];
+
+    function loadIdeas(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return DEFAULT_IDEAS.slice();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return DEFAULT_IDEAS.slice();
+        for (const it of parsed){ if (!it.images) it.images = []; }
+        return parsed;
+      } catch { return DEFAULT_IDEAS.slice(); }
+    }
+    function saveIdeas(ideas){
+      try { localStorage.setItem(LS_KEY, JSON.stringify(ideas)); } catch {}
+    }
+
+    let IDEAS = loadIdeas();
+
+    // ---------- State & Elements ----------
+    const state = { query: "", tag: null, selectedId: null };
+    const listEl = document.getElementById("list");
+    const qEl = document.getElementById("q");
+    const tagsEl = document.getElementById("tags");
+    const emptyState = document.getElementById("emptyState");
+    const detailWrap = document.getElementById("detail");
+    const dTitle = document.getElementById("d-title");
+    const dStatus = document.getElementById("d-status");
+    const dTrack = document.getElementById("d-track");
+    const dDesc = document.getElementById("d-desc");
+    const dFiles = document.getElementById("d-files");
+    const dImages = document.getElementById("d-images");
+    const dPeople = document.getElementById("d-people");
+    const dOwner = document.getElementById("d-owner");
+    const dUpdated = document.getElementById("d-updated");
+    const dTags = document.getElementById("d-tags");
+    const copyBtn = document.getElementById("copyLinkBtn");
+    const editBtn = document.getElementById("editBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const quickAddPhoto = document.getElementById("quickAddPhoto");
+    const inlineUploaderHint = document.getElementById("inlineUploaderHint");
+
+    // Lightbox elements
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbClose = document.getElementById("lbClose");
+
+    // ---------- Tags ----------
+    function allUniqueTags(){ return [...new Set(IDEAS.flatMap(i => i.tags))].sort(); }
+    function renderTagChips(){
+      tagsEl.innerHTML = "";
+      const chips = [];
+      const all = document.createElement("button");
+      all.className = "pill";
+      all.type = "button";
+      all.textContent = "All";
+      all.ariaPressed = state.tag === null ? "true":"false";
+      if (state.tag === null) all.style.outline = "2px solid var(--brand-blue)";
+      all.addEventListener("click", () => { state.tag = null; renderList(); });
+      chips.push(all);
+      for (const t of allUniqueTags()){
+        const a = document.createElement("button");
+        a.className = "pill";
+        a.type = "button";
+        a.textContent = t;
+        a.ariaPressed = state.tag === t ? "true" : "false";
+        if (state.tag === t) a.style.outline = "2px solid var(--brand-blue)";
+        a.addEventListener("click", () => { state.tag = (state.tag === t) ? null : t; renderList(); });
+        chips.push(a);
+      }
+      tagsEl.append(...chips);
+    }
+
+    // ---------- List ----------
+    function renderList(){
+      const q = state.query.toLowerCase().trim();
+      const filtered = IDEAS.filter(i => {
+        const hay = [i.title, i.summary, i.owner, ...(i.tags||[])].join(" ").toLowerCase();
+        const hitQ = !q || hay.includes(q);
+        const hitT = !state.tag || (i.tags||[]).includes(state.tag);
+        return hitQ && hitT;
+      });
+
+      listEl.innerHTML = "";
+      if (filtered.length === 0){
+        listEl.innerHTML = '<p class="muted" style="padding:12px">No ideas found.</p>';
+        return;
+      }
+
+      for (const idea of filtered){
+        const row = document.createElement("article");
+        row.className = "item";
+        row.tabIndex = 0;
+        if (idea.id === state.selectedId) row.classList.add("selected");
+        row.setAttribute("role","button");
+        row.setAttribute("aria-label", `Open idea: ${idea.title}`);
+
+        const thumbSrc = (idea.images && idea.images[0]?.src) || "";
+        row.innerHTML = `
+          <img class="thumb" src="${thumbSrc}" alt="" onerror="this.style.display='none'">
+          <div>
+            <h3>${idea.title}</h3>
+            <small>${idea.summary||""}</small>
+            <div class="row" style="margin-top:6px">
+              ${(idea.tags||[]).map(t => `<span class="pill">${t}</span>`).join(" ")}
+            </div>
+          </div>
+          <div class="right"><span class="pill">${idea.status||""}</span></div>
+        `;
+        row.addEventListener("click", () => selectIdea(idea.id));
+        row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectIdea(idea.id); }});
+        listEl.appendChild(row);
+      }
+    }
+
+    // ---------- Details ----------
+    function selectIdea(id, push = true){
+      state.selectedId = id;
+      document.querySelectorAll(".item").forEach(el => el.classList.remove("selected"));
+      const idea = IDEAS.find(x => x.id === id);
+      if (!idea) return;
+
+      emptyState.hidden = true;
+      detailWrap.hidden = false;
+
+      dTitle.textContent = idea.title||"";
+      dStatus.textContent = idea.status||"";
+      dTrack.textContent = idea.track||"";
+      dDesc.textContent = idea.description||"";
+      dOwner.textContent = idea.owner||"";
+      dUpdated.textContent = idea.updated ? new Date(idea.updated).toLocaleDateString() : "";
+      dTags.textContent = (idea.tags||[]).join(", ");
+
+      // attachments
+      dFiles.innerHTML = (idea.files||[]).length
+        ? idea.files.map(f => `<a href="${f.href}" target="_blank" rel="noopener">${f.name}</a>`).join("")
+        : `<div class="muted">No attachments yet.</div>`;
+
+      // images (lightbox for base64; new tab for http/https)
+      dImages.innerHTML = (idea.images||[]).length
+        ? idea.images.map(img => {
+            const isData = /^data:/i.test(img.src);
+            const alt = (img.name || "").replace(/"/g, "&quot;");
+            if (isData){
+              return `<button class="imgbox" type="button" data-src="${img.src}" data-alt="${alt}" title="${alt}">
+                        <img src="${img.src}" alt="${alt}">
+                      </button>`;
+            } else {
+              return `<a href="${img.src}" target="_blank" rel="noopener" title="${alt}">
+                        <img src="${img.src}" alt="${alt}">
+                      </a>`;
+            }
+          }).join("")
+        : `<div class="muted">No images yet.</div>`;
+
+      // participants
+      dPeople.innerHTML = (idea.participants||[]).map(p => `
+        <div class="row">
+          <div class="avatar" title="${p.name}">${initials(p.name)}</div>
+          <div>
+            <div>${p.name}</div>
+            <div class="muted" style="font-size:.85rem">${p.role||""}</div>
+          </div>
+        </div>
+      `).join("");
+
+      if (push) {
+        const url = new URL(window.location);
+        url.searchParams.set("id", id);
+        history.pushState({ id }, "", url);
+      }
+
+      updateAdminButtonsVisibility();
+      updateInlineUploaderState();
+    }
+
+    function updateAdminButtonsVisibility(){
+      const show = ADMIN_UNLOCKED && !!state.selectedId;
+      document.getElementById("editBtn").style.display = show ? "inline-flex" : "none";
+      document.getElementById("deleteBtn").style.display = show ? "inline-flex" : "none";
+    }
+
+    function updateInlineUploaderState(){
+      if (!state.selectedId){
+        quickAddPhoto.disabled = true;
+        inlineUploaderHint.textContent = "Select an idea first.";
+      } else {
+        quickAddPhoto.disabled = false;
+        inlineUploaderHint.textContent = "Photos are stored locally (this browser only).";
+      }
+    }
+
+    function initials(name){
+      return (name||"").split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||"").join("");
+    }
+
+    // Search handlers
+    qEl.addEventListener("input", (e) => { state.query = e.target.value; renderList(); });
+
+    // Deep-link on load (?id=)
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTagChips();
+      renderList();
+      const url = new URL(window.location);
+      const id = url.searchParams.get("id");
+      if (id && IDEAS.some(i => i.id === id)) selectIdea(id, /*push*/false);
+      else updateInlineUploaderState();
+    });
+
+    // Back/forward
+    window.addEventListener("popstate", (ev) => {
+      const id = ev.state?.id || new URL(window.location).searchParams.get("id");
+      if (id && IDEAS.some(i => i.id === id)) selectIdea(id, /*push*/false);
+      else {
+        detailWrap.hidden = true; emptyState.hidden = false; state.selectedId = null;
+        renderList(); updateInlineUploaderState();
+      }
+    });
+
+    // Copy deep link
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      const url = new URL(window.location);
+      if (!state.selectedId) return;
+      url.searchParams.set("id", state.selectedId);
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        copyBtn.textContent = "Link copied ✓";
+        setTimeout(()=> copyBtn.textContent = "Copy deep link", 1500);
+      } catch {
+        alert("Copy failed. You can copy from the address bar.");
+      }
+    });
+
+    // ---------- Add/Edit/Delete ----------
+    document.getElementById("editBtn").addEventListener("click", () => {
+      if (!ADMIN_UNLOCKED || !state.selectedId) return;
+      openAdmin("edit", state.selectedId);
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", () => {
+      if (!ADMIN_UNLOCKED || !state.selectedId) return;
+      const idea = IDEAS.find(i=>i.id===state.selectedId);
+      if (!idea) return;
+      if (!confirm(`Delete "${idea.title}"? This cannot be undone.`)) return;
+      IDEAS = IDEAS.filter(i=>i.id!==idea.id);
+      saveIdeas(IDEAS);
+      renderTagChips();
+      renderList();
+      const next = IDEAS[0]?.id;
+      if (next){ selectIdea(next); }
+      else { detailWrap.hidden = true; emptyState.hidden = false; state.selectedId = null; }
+      alert("Deleted.");
+    });
+
+    // Populate form for editing
+    function populateFormForEdit(id){
+      const idea = IDEAS.find(i=>i.id===id);
+      if (!idea) return;
+      addForm.reset();
+      addForm.querySelector('[name="title"]').value = idea.title || "";
+      addForm.querySelector('[name="status"]').value = idea.status || "Open";
+      addForm.querySelector('[name="track"]').value = idea.track || "";
+      addForm.querySelector('[name="summary"]').value = idea.summary || "";
+      addForm.querySelector('[name="description"]').value = idea.description || "";
+      addForm.querySelector('[name="tags"]').value = (idea.tags||[]).join(", ");
+      addForm.querySelector('[name="owner"]').value = idea.owner || "";
+      addForm.querySelector('[name="updated"]').value = idea.updated || "";
+      addForm.querySelector('[name="participants"]').value = (idea.participants||[]).map(p=>`${p.name||""} | ${p.role||""}`).join("\n");
+      addForm.querySelector('[name="files"]').value = (idea.files||[]).map(f=>`${f.name||""} | ${f.href||""}`).join("\n");
+      const count = (idea.images||[]).length;
+      currentImagesRow.style.display = "block";
+      currentImagesInfo.textContent = `${count} image${count===1?"":"s"} currently attached`;
+      addForm.querySelector('[name="imageUrls"]').value =
+        (idea.images||[]).map(im => im.src).filter(src => /^https?:\/\//i.test(src)).join("\n");
+    }
+
+    // Save (add or edit)
+    addForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!ADMIN_UNLOCKED) return alert("Unlock admin first.");
+
+      const fd = new FormData(addForm);
+      const title = (fd.get("title")||"").toString().trim();
+      if (!title){ alert("Title required"); return; }
+
+      const cleared = !!fd.get("clearImages");
+      const addingFiles = /** @type {FileList} */ (addForm.querySelector('[name="imageFiles"]').files);
+      const urlLines = (fd.get("imageUrls")||"").toString().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+
+      const fileImages = await filesToImages(addingFiles);
+
+      const baseFields = {
+        title,
+        status: (fd.get("status")||"").toString(),
+        track: (fd.get("track")||"").toString(),
+        summary: (fd.get("summary")||"").toString(),
+        description: (fd.get("description")||"").toString(),
+        tags: splitComma((fd.get("tags")||"").toString()),
+        owner: (fd.get("owner")||"").toString(),
+        updated: (fd.get("updated")||"").toString() || new Date().toISOString().slice(0,10),
+        participants: parsePairs((fd.get("participants")||"").toString(), "name","role"),
+        files: parsePairs((fd.get("files")||"").toString(), "name","href"),
+      };
+
+      if (EDITING_ID){
+        const idx = IDEAS.findIndex(i=>i.id===EDITING_ID);
+        if (idx === -1) return;
+        const existing = IDEAS[idx];
+        const keepImages = cleared ? [] : (existing.images||[]);
+        const urlImages = urlLines.map(u=>({name:u.split("/").pop()||"image", src:u}));
+        IDEAS[idx] = {...existing, ...baseFields, images: [...keepImages, ...fileImages, ...urlImages]};
+        saveIdeas(IDEAS);
+        drawer.classList.remove("open");
+        renderTagChips(); renderList(); selectIdea(existing.id);
+        alert("Updated.");
+      } else {
+        const id = slugify(title);
+        if (IDEAS.some(i => i.id === id)){ alert("An idea with this title already exists."); return; }
+        const urlImages = urlLines.map(u=>({name:u.split("/").pop()||"image", src:u}));
+        const idea = { id, ...baseFields, images: [...fileImages, ...urlImages] };
+        IDEAS.unshift(idea);
+        saveIdeas(IDEAS);
+        drawer.classList.remove("open");
+        renderTagChips(); renderList(); selectIdea(idea.id);
+        addForm.reset(); currentImagesRow.style.display = "none";
+        alert("Saved.");
+      }
+    });
+
+    // ---------- Inline "Add a photo" ----------
+    quickAddPhoto.addEventListener("change", async (e) => {
+      const files = e.target.files;
+      if (!files || !files.length) return;
+      if (!state.selectedId){
+        alert("Select an idea first.");
+        quickAddPhoto.value = "";
+        return;
+      }
+      const idea = IDEAS.find(i => i.id === state.selectedId);
+      if (!idea) return;
+
+      try{
+        const newImgs = await filesToImages(files);
+        idea.images.push(...newImgs);
+        saveIdeas(IDEAS);
+        selectIdea(idea.id); // refresh
+        quickAddPhoto.value = "";
+      } catch(err){
+        console.error(err);
+        alert("Failed to add photo(s).");
+      }
+    });
+
+    // ---------- Lightbox helpers ----------
+    function openLightbox(src, alt){
+      lbImg.src = src;
+      lbImg.alt = alt || "";
+      lightbox.classList.add("open");
+    }
+    function closeLightbox(){
+      lightbox.classList.remove("open");
+      lbImg.src = "";
+      lbImg.alt = "";
+    }
+    lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox(); });
+
+    // Delegate clicks from the gallery for base64 images
+    dImages.addEventListener("click", (e) => {
+      const btn = e.target.closest(".imgbox");
+      if (!btn) return;
+      const src = btn.getAttribute("data-src");
+      const alt = btn.getAttribute("data-alt") || "";
+      openLightbox(src, alt);
+    });
+
+    // ---------- Shared helpers ----------
+    function filesToImages(fileList){
+      const arr = Array.from(fileList||[]);
+      return Promise.all(arr.map(f => fileToDataUrl(f).then(src => ({name:f.name, src}))));
+    }
+    function fileToDataUrl(file){
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = rej;
+        fr.readAsDataURL(file);
+      });
+    }
+    function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
+    function splitComma(s){ return s.split(",").map(x=>x.trim()).filter(Boolean); }
+    function parsePairs(text, k1, k2){
+      return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+        const [a,b] = line.split("|").map(x=>x?.trim()||"");
+        const o = {}; o[k1]=a; o[k2]=b; return o;
+      });
+    }
+
+    // Duplicate listener guard from original
+    document.getElementById("editBtn").addEventListener("click", () => {
+      if (ADMIN_UNLOCKED && state.selectedId) openAdmin("edit", state.selectedId);
+    });
+  </script>
+</body>
+</html>

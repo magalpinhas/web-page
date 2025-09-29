@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Your Idea • Hackathon</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            background: #111;
+            background-image: url('join.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1;
+        }
+        .container {
+            z-index: 2;
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .confluence-button {
+            background-color: #0052cc;
+            color: #fff;
+            border: 2px solid #0052cc;
+        }
+        .confluence-button:hover {
+            background-color: #0044ab;
+        }
+        .email-button {
+            background-color: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+        .email-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .form-container {
+            display: none;
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .form-container.show {
+            display: block;
+        }
+        .form-container h3 {
+            margin-top: 0;
+            color: #fff;
+        }
+        .form-container p {
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .send-email-btn {
+            background-color: #0a63ff;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Submit Your Idea</h1>
+        <div class="buttons-container">
+            <a href="https://gilatsat.atlassian.net/wiki/spaces/GH2/pages/1127088387/Your+Name+Hackathon+Idea+-+template+only+-+please+duplicate" class="button confluence-button">Submit via Confluence</a>
+            <button class="button email-button" onclick="toggleForm()">Send by email</button>
+        </div>
+
+        <div id="email-form" class="form-container">
+            <h3>Send by email</h3>
+            <p>If the Confluence link doesn't work, you can submit by email. Click the button below to prepare your message to <a href="mailto:rnd_hackaton@gilat.com" style="color: #fff; text-decoration: underline;">rnd_hackaton@gilat.com</a>.</p>
+            <form id="emailForm">
+                <div class="form-group">
+                    <label for="fullName">Full name</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="workEmail">Work email</label>
+                    <input type="email" id="workEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="teamName">Team name (optional)</label>
+                    <input type="text" id="teamName">
+                </div>
+                <div class="form-group">
+                    <label for="ideaTitle">Idea title</label>
+                    <input type="text" id="ideaTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="shortDescription">Short description (one paragraph)</label>
+                    <textarea id="shortDescription" required></textarea>
+                </div>
+                <button type="button" class="send-email-btn" onclick="sendEmail()">Send Email</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleForm() {
+            const form = document.getElementById('email-form');
+            form.classList.toggle('show');
+        }
+
+        function sendEmail() {
+            const fullName = document.getElementById('fullName').value;
+            const workEmail = document.getElementById('workEmail').value;
+            const teamName = document.getElementById('teamName').value;
+            const ideaTitle = document.getElementById('ideaTitle').value;
+            const shortDescription = document.getElementById('shortDescription').value;
+
+            if (!fullName || !workEmail || !ideaTitle || !shortDescription) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            const subject = encodeURIComponent(`Hackathon Idea: ${ideaTitle}`);
+            const body = encodeURIComponent(
+                `Full Name: ${fullName}\n` +
+                `Work Email: ${workEmail}\n` +
+                `Team Name: ${teamName || 'N/A'}\n\n` +
+                `Idea Title: ${ideaTitle}\n\n` +
+                `Short Description:\n${shortDescription}`
+            );
+
+            window.location.href = `mailto:rnd_hackaton@gilat.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>

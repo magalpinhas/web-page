@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why AI Matters — Personal & Company Perspectives</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: #111733;
+      --muted: #93a4c4;
+      --text: #e8ecf8;
+      --accent: #6aa1ff;
+      --accent-2: #7affe0;
+      --ring: rgba(106,161,255,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      line-height:1.6;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 120% -10%, rgba(122,255,224,.08), transparent 60%),
+        radial-gradient(900px 500px at -10% -20%, rgba(106,161,255,.10), transparent 60%),
+        linear-gradient(180deg, #0b1020, #0a0f1d 40%, #0b1020);
+    }
+    .container{max-width:1000px;margin:0 auto;padding:32px 20px 64px}
+    header{margin:8px 0 24px}
+    h1{font-size:clamp(28px,3.2vw,40px);line-height:1.15;margin:0 0 8px}
+    p.lead{color:var(--muted);font-size:clamp(16px,2vw,18px);margin:0}
+
+    .panel{
+      margin-top:28px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.05) inset;
+    }
+
+    .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+    @media (max-width:720px){.choice-row{grid-template-columns:1fr}}
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:18px;
+      cursor:pointer;
+      transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      position:relative;
+      overflow:hidden;
+      outline:none;
+    }
+    .card:focus-visible{box-shadow:0 0 0 4px var(--ring);}
+    .card:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.4)}
+
+    .card h2{margin:2px 0 8px;font-size:20px}
+    .card p{margin:0;color:var(--muted)}
+
+    .content{
+      margin-top:22px;
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:22px 20px;
+      box-shadow:0 10px 25px rgba(0,0,0,.35);
+    }
+    .content h3{margin:0 0 10px;font-size:22px}
+    .content p{margin:10px 0}
+    .content ul{margin:8px 0 0 20px}
+    .content li{margin:6px 0}
+
+    .back-row{
+      display:flex;align-items:center;gap:10px;margin-bottom:14px
+    }
+    .back-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      background:transparent;border:1px solid rgba(255,255,255,.18);
+      color:var(--text); padding:8px 12px;border-radius:999px;
+      cursor:pointer; font-weight:600;
+    }
+    .back-btn:hover{background:rgba(255,255,255,.06)}
+    .back-btn:focus-visible{outline:4px solid var(--ring)}
+
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;font-size:12px;
+      letter-spacing:.25px;text-transform:uppercase;
+      color:#001028;background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      font-weight:700;
+      border:none;
+      cursor:pointer;
+    }
+
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .fade-enter{opacity:0;transform:translateY(4px)}
+    .fade-enter-active{opacity:1;transform:none;transition:opacity .22s ease, transform .22s ease}
+
+    footer{margin-top:28px;color:var(--muted);font-size:13px}
+    a{color:var(--accent)}
+    .hidden{display:none}
+    .spacer{height:4px}
+  </style>
+</head>
+<body>
+  <a href="#main" class="sr-only">Skip to content</a>
+  <div class="container" id="main">
+    <header>
+      <!-- Changed to button -->
+      <button 
+        class="pill" 
+        onclick="window.location.href='main.html'" 
+        aria-label="Go to main page">
+        Home
+      </button>
+      <h1>Why AI Mastery Matters — Choose Your Lens</h1>
+      <p class="lead">Pick <strong>Personal</strong> to see why AI skills are essential for your career growth, or <strong>Company</strong> to see why AI capability determines competitive advantage.</p>
+    </header>
+
+    <!-- HOME PANEL (cards) -->
+    <section class="panel" id="home" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="sr-only">Introduction</h2>
+      <p>
+        Artificial Intelligence (AI) and Machine Learning (ML) are now core to product differentiation, operational efficiency, and strategic decision-making.
+        Select either perspective below to reveal a structured, evidence-informed rationale.
+      </p>
+      <div class="choice-row" role="list">
+        <article class="card" role="listitem" tabindex="0" data-target="personal" aria-describedby="personal-desc">
+          <h2>Personal Perspective</h2>
+          <p id="personal-desc">Why every engineer and professional should build AI fluency now.</p>
+        </article>
+        <article class="card" role="listitem" tabindex="0" data-target="company" aria-describedby="company-desc">
+          <h2>Company Perspective</h2>
+          <p id="company-desc">Why AI capability is pivotal for durable competitive advantage.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTENT VIEW (hidden by default) -->
+    <section class="content hidden" id="content" aria-live="polite">
+      <div class="back-row">
+        <button class="back-btn" id="back-home" type="button" aria-label="Back (show choices)">
+          <span aria-hidden="true">←</span> Back 
+        </button>
+        <div class="pill" id="view-pill" aria-hidden="true">View</div>
+      </div>
+      <div class="spacer"></div>
+      <h3 id="view-title" tabindex="-1">Loading…</h3>
+      <div id="view-body"></div>
+    </section>
+
+    <footer>
+      Built with care. Press <kbd>Enter</kbd> or <kbd>Space</kbd> on a card to open, and use the “Back ” button to return.
+    </footer>
+  </div>
+
+  <script>
+    // Content data
+    const content = {
+      personal: {
+        title: "Why AI Skills Matter for Your Career",
+        pill: "Personal",
+        body: `
+          <p><strong>Career durability:</strong> AI changes the production function of software and hardware. Fluency in data-centric design, inference, and evaluation secures employability in roles that increasingly blend engineering with applied statistics.</p>
+          <p><strong>Leverage and impact:</strong> An engineer who can frame problems as learnable tasks, wrangle data, and deploy models can multiply output—automating drudgery, accelerating prototypes, and improving quality via continuous feedback.</p>
+          <p><strong>Toolchain fluency:</strong> Proficiency with modern ML stacks (from Python/NumPy to PyTorch/TensorFlow; from vector databases to on-device inference) enables you to design solutions that are faster to build and cheaper to operate.</p>
+          <p><strong>Systems thinking:</strong> Understanding the full lifecycle—data sourcing, labeling, training, evaluation, deployment, monitoring, and governance—lets you turn MVPs into reliable, secure, and explainable systems.</p>
+          <p><strong>Ethical competence:</strong> Knowing how to detect bias, measure drift, and explain predictions protects users and your reputation, and is fast becoming a baseline professional expectation.</p>
+          <ul>
+            <li><em>Learn continuously:</em> allocate weekly time to read, reproduce small papers, and ship micro-projects.</li>
+            <li><em>Build a portfolio:</em> show end-to-end projects with metrics (data → model → product).</li>
+            <li><em>Bridge disciplines:</em> collaborate with product, data, infra, and security.</li>
+            <li><em>Operationalize:</em> practice evaluation, observability, and cost control.</li>
+          </ul>
+        `
+      },
+      company: {
+        title: "Why AI Capability Matters for Competitive Advantage",
+        pill: "Company",
+        body: `
+          <p><strong>Revenue and differentiation:</strong> AI unlocks new features (recommendation, prediction, personalization, autonomous control) and drives pricing power. Firms that productize AI faster capture outsized market share.</p>
+          <p><strong>Efficiency and scale:</strong> Applied AI reduces cycle time across R&D, support, and operations (e.g., code generation, test synthesis, anomaly detection), compressing costs while improving quality.</p>
+          <p><strong>Data network effects:</strong> Robust data pipelines and feedback loops compound over time—better data → better models → better products → more users → better data.</p>
+          <p><strong>Defensibility:</strong> Integrated AI stacks (data governance, model registries, evaluation/observability, and secure deployment) are hard to replicate, forming durable moats beyond model choice.</p>
+          <p><strong>Risk & compliance readiness:</strong> Proactive governance (privacy, safety, explainability) reduces regulatory exposure and speeds enterprise procurement.</p>
+          <ul>
+            <li><em>Prioritize use-cases:</em> start where data is rich and value is measurable; tie to revenue or cost KPIs.</li>
+            <li><em>Invest in foundations:</em> data quality, MLOps, evaluation frameworks, and product telemetry.</li>
+            <li><em>Build cross-functional teams:</em> product + engineering + data + legal + security.</li>
+            <li><em>Measure relentlessly:</em> A/B tests, offline/online metrics, unit economics, and post-deployment drift.</li>
+          </ul>
+        `
+      }
+    };
+
+    // Elements
+    const homeEl = document.getElementById('home');
+    const contentEl = document.getElementById('content');
+    const viewTitleEl = document.getElementById('view-title');
+    const viewBodyEl = document.getElementById('view-body');
+    const viewPillEl = document.getElementById('view-pill');
+    const backBtn = document.getElementById('back-home');
+    const cards = document.querySelectorAll('.card');
+
+    // Helpers
+    function show(el){ el.classList.remove('hidden'); }
+    function hide(el){ el.classList.add('hidden'); }
+
+    function render(kind){
+      const {title, pill, body} = content[kind];
+      hide(homeEl);
+      show(contentEl);
+
+      contentEl.classList.add('fade-enter');
+      requestAnimationFrame(()=>{
+        contentEl.classList.add('fade-enter-active');
+        viewPillEl.textContent = pill;
+        viewTitleEl.textContent = title;
+        viewBodyEl.innerHTML = body;
+
+        // Accessibility: move focus to the h3 so screen readers announce new section
+        viewTitleEl.focus({preventScroll:false});
+
+        setTimeout(()=>{
+          contentEl.classList.remove('fade-enter');
+          contentEl.classList.remove('fade-enter-active');
+        }, 260);
+      });
+    }
+
+    function resetHome(){
+      hide(contentEl);
+      show(homeEl);
+
+      // Return focus to the first card for a smooth keyboard loop
+      const firstCard = homeEl.querySelector('.card');
+      if(firstCard) firstCard.focus({preventScroll:false});
+    }
+
+    // Wire events
+    cards.forEach(card => {
+      const open = () => render(card.dataset.target);
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter' || e.key===' '){
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+
+    backBtn.addEventListener('click', resetHome);
+
+    // Optional: deep-linking via hash (#personal or #company)
+    function routeFromHash(){
+      const h = (location.hash || '').replace('#','').toLowerCase();
+      if(h === 'personal' || h === 'company'){
+        render(h);
+      } else {
+        resetHome();
+      }
+    }
+    window.addEventListener('hashchange', routeFromHash);
+    // Initialize
+    routeFromHash();
+  </script>
+</body>
+</html>

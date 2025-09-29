@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hackathon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root{
+      --action-left: 40px;
+      --action-bottom: 16vh;
+      --action-gap: 32px;
+      --brand-blue: #0a63ff;
+    }
+
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: Arial, sans-serif; color: #fff;
+    }
+
+    .hero {
+      position: relative; height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: flex-start; align-items: center;
+      background: url("Hackaton.jpg") no-repeat center center / cover;
+      text-align: center;
+    }
+
+    nav {
+      position: absolute; top: 20px; right: 40px;
+    }
+    nav a {
+      margin: 0 15px; color: #fff; text-decoration: none; font-weight: bold;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    .content { width: 100%; }
+
+    .action-wrapper {
+      position: absolute;
+      left: var(--action-left);
+      bottom: var(--action-bottom);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--action-gap);
+      flex-wrap: wrap;
+    }
+
+    .join-btn {
+      display: inline-block;
+      padding: 12px 25px;
+      font-size: 1rem;
+      background: linear-gradient(to right, #00ff99, var(--brand-blue));
+      color: #fff; border: none; border-radius: 25px;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+
+    .countdown { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .time-box {
+      background: #fff;
+      color: #000;
+      border: 3px solid var(--brand-blue);
+      padding: 18px 22px;
+      border-radius: 12px;
+      min-width: 110px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+    .time-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      display: block;
+      color: #000;
+    }
+    .time-label {
+      font-size: 0.95rem;
+      margin-top: 8px;
+      display: block;
+      text-transform: uppercase;
+      color: #000;  /* changed from blue to black */
+    }
+
+    footer {
+      position: absolute; bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.9rem; opacity: 0.8;
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --action-left: 20px;
+        --action-bottom: 14vh;
+        --action-gap: 20px;
+      }
+
+      .time-box { min-width: 90px; padding: 14px 16px; }
+      .time-value { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <nav>
+      <a href="Why AI.html">Why AI</a>
+      <a href="ML_study.html">ML study</a>
+      <a href="prizes.html">Prizes</a>
+      <a href="submition.html">Submition</a>
+      <a href="schedule.html">Schedule</a>
+    </nav>
+
+    <div class="content">
+      <div class="action-wrapper">
+        <a href="join.html" class="join-btn">Join the Hackathon</a>
+        <div class="countdown" id="countdown"></div>
+      </div>
+    </div>
+
+    <footer>© 2025 Gilat Workspace Hackathon</footer>
+  </div>
+
+  <script>
+    function renderCountdown(days, hours, minutes, seconds) {
+      const box = (value, label) => `
+        <div class="time-box">
+          <span class="time-value">${value}</span>
+          <span class="time-label">${label}</span>
+        </div>
+      `;
+      document.getElementById("countdown").innerHTML =
+        box(days, "Days") +
+        box(hours, "Hours") +
+        box(minutes, "Minutes") +
+        box(seconds, "Seconds");
+    }
+
+    function updateCountdown() {
+      const eventDate = new Date("2025-10-28T09:00:00+03:00");
+      const now = new Date();
+      const diff = eventDate - now;
+
+      if (diff <= 0) {
+        document.getElementById("countdown").innerHTML =
+          '<div class="time-box"><span class="time-value">0</span><span class="time-label">Started</span></div>';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      renderCountdown(days, hours, minutes, seconds);
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+  </script>
+</body>
+</html>
